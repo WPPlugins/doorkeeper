@@ -477,7 +477,7 @@ final class Doorkeeper_Settings {
 		// Failed logins: the switch, and two choices that show only while it is on.
 		echo '<div class="dk-row"><div class="dk-card-head"><input type="checkbox" id="dk-limit" name="limit" value="1"' . checked( $s['limit'], true, false ) . '>'
 			. '<span class="dk-card-title"><label for="dk-limit">' . esc_html__( 'Limit failed logins', 'doorkeeper' ) . '</label></span></div>'
-			. '<p class="dk-desc">' . esc_html__( 'After a few wrong passwords from the same IP address within 15 minutes, that address has to wait. It covers the login form and XML-RPC, which the anti-bot check does not reach. No account is ever locked, so nobody can lock you out by trying your name.', 'doorkeeper' ) . '</p>';
+			. '<p class="dk-desc">' . esc_html__( 'After a few wrong passwords from the same IP address, that address is blocked for the time chosen here. The count starts over 15 minutes after the first one. It covers the login form and XML-RPC, which the anti-bot check does not reach. No account is ever locked, so nobody can lock you out by trying your name.', 'doorkeeper' ) . '</p>';
 		echo '<div class="dk-pair" data-dk-needs="limit"' . ( $s['limit'] ? '' : ' hidden' ) . '><label for="dk-limit-tries">' . esc_html__( 'Wrong passwords allowed', 'doorkeeper' ) . '<select id="dk-limit-tries" name="limit_tries" class="dk-select">';
 		foreach ( Doorkeeper_Limit::TRIES as $n ) {
 			echo '<option value="' . esc_attr( (string) $n ) . '"' . selected( Doorkeeper_Limit::tries( $s['limit_tries'] ), $n, false ) . '>' . esc_html( (string) $n ) . '</option>';
@@ -604,7 +604,9 @@ final class Doorkeeper_Settings {
 		$open( __( 'More', 'doorkeeper' ), 'dk-more' );
 		/* translators: %s: how long ago */
 		echo '<p class="dk-intro">' . esc_html( sprintf( __( 'Under each option: what the site does without it (checked %s ago).', 'doorkeeper' ), human_time_diff( (int) $found['time'] ) ) ) . ' <a href="' . esc_url( self::url( [ 'dk_recheck' => wp_create_nonce( 'dk_recheck' ) ] ) . '#more' ) . '">' . esc_html__( 'Check again', 'doorkeeper' ) . '</a></p>';
-		if ( $err ) {
+		if ( $err && Doorkeeper_Check::playground() ) {
+			echo '<p class="dk-status is-tip">' . esc_html__( 'WordPress Playground cannot ask itself for its pages. On a real site, under each option you see what is already done without it.', 'doorkeeper' ) . '</p>';
+		} elseif ( $err ) {
 			/* translators: %s: error */
 			echo wp_kses( $todo( sprintf( __( 'The site could not ask itself for its pages (%s): use the checks at the bottom.', 'doorkeeper' ), $found['error'] ) ), self::HTML );
 		}
@@ -620,9 +622,14 @@ final class Doorkeeper_Settings {
 		$box( 'version', (bool) $s['version'], __( 'Hide the WordPress version', 'doorkeeper' ), esc_html__( 'Out of the page head, the feeds and the ?ver= of core files. Less help to whoever looks for outdated sites; what matters is updating.', 'doorkeeper' ), $st );
 
 		$jetpack = Doorkeeper_Fixes::jetpack();
-		$st      = $found['xmlrpc_open']
-			? $todo( __( 'xmlrpc.php answers now.', 'doorkeeper' ) )
-			: $ok( __( 'Already blocked by the server or the hosting: not needed, leave it off.', 'doorkeeper' ) );
+		$rpc     = Doorkeeper_Check::xmlrpc( $found );
+		if ( null === $rpc ) {
+			// When the whole pre-analysis failed, the line at the top of the card already says why.
+			/* translators: %s: error */
+			$st = $err ? '' : $todo( sprintf( __( 'Could not be checked (%s).', 'doorkeeper' ), (string) ( $found['xmlrpc_error'] ?? '' ) ) );
+		} else {
+			$st = $rpc ? $todo( __( 'xmlrpc.php answers now.', 'doorkeeper' ) ) : $ok( __( 'Already blocked by the server or the hosting: not needed, leave it off.', 'doorkeeper' ) );
+		}
 		$box( 'xmlrpc', (bool) $s['xmlrpc'], __( 'Turn XML-RPC off', 'doorkeeper' ), esc_html__( 'xmlrpc.php answers 403. Today it is used mostly by bots trying passwords; only Jetpack and a few apps need it.', 'doorkeeper' ) . ( $jetpack ? ' <strong>' . esc_html__( 'Jetpack is active: the block is skipped.', 'doorkeeper' ) . '</strong>' : '' ), $st );
 
 		$st = '';
@@ -650,27 +657,34 @@ final class Doorkeeper_Settings {
 		$lang = str_starts_with( get_user_locale(), 'it' ) ? 'it' : 'en';
 		$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
 		$open( __( 'Check from outside', 'doorkeeper' ) );
-		// WebTools fetches from its own server: a local site (ddev, Local, localhost, .test…) cannot be reached.
-		$local = 'local' === wp_get_environment_type()
-			|| 'localhost' === $host
-			|| preg_match( '/\.(test|local|localhost|lan|internal|ddev\.site|lndo\.site)$/i', $host )
-			|| ( filter_var( $host, FILTER_VALIDATE_IP ) && ! filter_var( $host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) );
-		if ( $local ) {
-			echo '<p class="dk-desc">' . esc_html__( 'Headers only: the online check cannot reach a local site; use wp-check.sh below.', 'doorkeeper' ) . '</p>';
+		if ( Doorkeeper_Check::playground() ) {
+			echo '<p class="dk-desc">' . esc_html__( 'This is WordPress Playground: the site lives in your browser, so nothing can check it from outside. On a real site, here you find an online headers check and a command for a complete one.', 'doorkeeper' ) . '</p>';
 		} else {
-			// The site's own address, as it is: here only its headers matter (the protocol is wp-check.sh's job).
-			// No language in it: WebTools picks the visitor's own.
-			$tool = add_query_arg( 'url', rawurlencode( home_url( '/' ) ), 'https://tools.salvatorenoschese.it/headers' );
-			/* translators: %s: link to the headers check */
-			echo '<p class="dk-desc">' . wp_kses( sprintf( __( 'Headers only: %s.', 'doorkeeper' ), '<a href="' . esc_url( $tool ) . '" target="_blank" rel="noopener">tools.salvatorenoschese.it/headers</a>' ), [ 'a' => [ 'href' => [], 'target' => [], 'rel' => [] ] ] ) . '</p>';
+			// With the folder, when WordPress is in one: example.com/blog is not example.com.
+			$site = $host . untrailingslashit( (string) wp_parse_url( home_url(), PHP_URL_PATH ) );
+			// WebTools fetches from its own server: a local site (ddev, Local, localhost, .test…) cannot be reached.
+			$local = 'local' === wp_get_environment_type()
+				|| 'localhost' === $host
+				|| preg_match( '/\.(test|local|localhost|lan|internal|ddev\.site|lndo\.site)$/i', $host )
+				|| ( filter_var( $host, FILTER_VALIDATE_IP ) && ! filter_var( $host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) );
+			if ( $local ) {
+				echo '<p class="dk-desc">' . esc_html__( 'Headers only: the online check cannot reach a local site; use wp-check.sh below.', 'doorkeeper' ) . '</p>';
+			} else {
+				// The site's own address, as it is: here only its headers matter (the protocol is wp-check.sh's job).
+				// No language in it: WebTools picks the visitor's own.
+				$tool = add_query_arg( 'url', rawurlencode( home_url( '/' ) ), 'https://tools.salvatorenoschese.it/headers' );
+				/* translators: %s: link to the headers check */
+				echo '<p class="dk-desc">' . wp_kses( sprintf( __( 'Headers only: %s.', 'doorkeeper' ), '<a href="' . esc_url( $tool ) . '" target="_blank" rel="noopener">tools.salvatorenoschese.it/headers</a>' ), [ 'a' => [ 'href' => [], 'target' => [], 'rel' => [] ] ] ) . '</p>';
+			}
+			$repo = 'https://github.com/SalvatoreNoschese/wp-check.sh';
+			/* translators: %s: link to wp-check.sh */
+			echo '<p class="dk-desc">' . wp_kses( sprintf( __( 'Everything (login, usernames, headers, version, XML-RPC, exposed files), from a terminal with %s:', 'doorkeeper' ), '<a href="' . esc_url( $repo ) . '" target="_blank" rel="noopener">wp-check.sh</a>' ), [ 'a' => [ 'href' => [], 'target' => [], 'rel' => [] ] ] ) . '</p>';
+			// Text to copy into a terminal, nothing the page loads. The address of the file is the project page plus
+			// its path, in two pieces: shown and copied as one (Copy takes the text of the whole line).
+			echo '<div class="dk-cmd-wrap"><pre class="dk-cmd"><code id="dk-cmd">curl -fsSLO <span>' . esc_html( $repo ) . '</span><span>' . esc_html( '/raw/main/wp-check.sh' ) . '</span> &amp;&amp; bash wp-check.sh --' . esc_html( $lang ) . ' ' . esc_html( $site ) . '</code></pre>';
+			echo '<button type="button" class="button button-small dk-copy" data-done="' . esc_attr__( 'Copied', 'doorkeeper' ) . '">' . esc_html__( 'Copy', 'doorkeeper' ) . '</button></div>';
 		}
-		$repo = 'https://github.com/SalvatoreNoschese/wp-check.sh';
-		/* translators: %s: link to wp-check.sh */
-		echo '<p class="dk-desc">' . wp_kses( sprintf( __( 'Everything (login, usernames, headers, version, XML-RPC, exposed files), from a terminal with %s:', 'doorkeeper' ), '<a href="' . esc_url( $repo ) . '" target="_blank" rel="noopener">wp-check.sh</a>' ), [ 'a' => [ 'href' => [], 'target' => [], 'rel' => [] ] ] ) . '</p>';
-		// Text to copy into a terminal, nothing the page loads. The address of the file is the project page plus
-		// its path, in two pieces: shown and copied as one (Copy takes the text of the whole line).
-		echo '<div class="dk-cmd-wrap"><pre class="dk-cmd"><code id="dk-cmd">curl -fsSLO <span>' . esc_html( $repo ) . '</span><span>' . esc_html( '/raw/main/wp-check.sh' ) . '</span> &amp;&amp; bash wp-check.sh --' . esc_html( $lang ) . ' ' . esc_html( $host ) . '</code></pre>';
-		echo '<button type="button" class="button button-small dk-copy" data-done="' . esc_attr__( 'Copied', 'doorkeeper' ) . '">' . esc_html__( 'Copy', 'doorkeeper' ) . '</button></div></div>';
+		$close();
 
 		submit_button();
 		echo '</form>';

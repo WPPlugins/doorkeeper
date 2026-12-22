@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       DoorKeeper
  * Description:       Protects user accounts with no third-party service: usernames can no longer be listed or guessed (each profile can change its login name and author address), and the login moves to an address of your choice (wp-login.php, wp-signup.php, wp-activate.php and, for visitors, wp-admin are refused). Optional: login links hidden or removed for visitors, a limit on failed logins, WordPress version hidden, XML-RPC off, security headers, an anti-bot check (ALTCHA) on comments, login, registration, lost password, bbPress and Contact Form 7, verified by this site. Everything from Settings → DoorKeeper, off until chosen.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.5
  * Requires PHP:      8.1
  * Author:            Salvatore Noschese
@@ -19,7 +19,7 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'DOORKEEPER_FILE', __FILE__ );
-define( 'DOORKEEPER_VERSION', '1.0.0' );
+define( 'DOORKEEPER_VERSION', '1.0.1' );
 // Bundled libraries (vendor/): update these two when replacing them, bin/fetch-altcha.sh compares them with what it downloads.
 define( 'DOORKEEPER_ALTCHA_WIDGET_VER', '3.9.1' ); // vendor/altcha: ALTCHA widget.
 define( 'DOORKEEPER_ALTCHA_LIB_VER', '2.5.0' );    // vendor/altcha-lib-php.

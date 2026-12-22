@@ -31,6 +31,17 @@ final class Doorkeeper_Check {
 		return $running;
 	}
 
+	/** XML-RPC in these results: true it answers, false it is blocked, null when it could not be checked. */
+	public static function xmlrpc( array $found ): ?bool {
+		// Results saved by 1.0.0 said false also when the site could not ask itself.
+		return isset( $found['error'] ) || ! isset( $found['xmlrpc_open'] ) ? null : (bool) $found['xmlrpc_open'];
+	}
+
+	/** WordPress Playground: a site that lives in the browser, with no server that others, or itself, can ask. */
+	public static function playground(): bool {
+		return str_contains( home_url( '/' ), '.wordpress.net/scope:' );
+	}
+
 	/** Last results (kept a day), or a new analysis. */
 	public static function results( bool $fresh = false ): array {
 		$saved = $fresh ? false : get_transient( self::RESULT );
@@ -78,7 +89,14 @@ final class Doorkeeper_Check {
 			site_url( 'xmlrpc.php' ),
 			$args + [ 'body' => '<?xml version="1.0"?><methodCall><methodName>demo.sayHello</methodName></methodCall>' ]
 		);
-		$out['xmlrpc_open'] = ! is_wp_error( $rpc ) && 200 === (int) wp_remote_retrieve_response_code( $rpc ) && false !== strpos( (string) wp_remote_retrieve_body( $rpc ), 'methodResponse' );
+		// Without an answer (requests to itself refused, a server error) nothing is known: null, never "blocked".
+		$code = is_wp_error( $rpc ) ? 0 : (int) wp_remote_retrieve_response_code( $rpc );
+		if ( isset( $out['error'] ) || ! $code || $code >= 500 ) {
+			$out['xmlrpc_open']  = null;
+			$out['xmlrpc_error'] = is_wp_error( $rpc ) ? $rpc->get_error_message() : 'HTTP ' . $code;
+		} else {
+			$out['xmlrpc_open'] = 200 === $code && false !== strpos( (string) wp_remote_retrieve_body( $rpc ), 'methodResponse' );
+		}
 
 		delete_transient( self::TOKEN );
 		set_transient( self::RESULT, $out, DAY_IN_SECONDS );

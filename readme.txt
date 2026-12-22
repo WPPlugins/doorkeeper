@@ -5,7 +5,7 @@ Tags: security, login, user enumeration, altcha, captcha
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -104,6 +104,12 @@ Only for the File integrity check, and only after you tick the consent box and p
 6. Anti-bot check (ALTCHA): the forms to protect, difficulty, honeypot and the bundled libraries.
 
 == Changelog ==
+
+= 1.0.1 =
+* XML-RPC was shown as already blocked when the site could not ask itself for its pages: now it says it was not checked, on the settings page and in Site Health.
+* The wp-check.sh command includes the folder when WordPress is installed in one.
+* Limit failed logins: clearer text, the 15 minutes are for counting the wrong passwords, not the length of the block.
+* WordPress Playground: clear messages in place of checks that cannot work there.
 
 = 1.0.0 =
 * Settings page: login address and login links, usernames, WordPress version, XML-RPC, security headers, with a pre-analysis of what the site already does without them and ready-made external checks.

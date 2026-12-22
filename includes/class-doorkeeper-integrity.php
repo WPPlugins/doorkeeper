@@ -524,6 +524,9 @@ final class Doorkeeper_Integrity {
 			self::status( true, sprintf( __( 'All %d files match the official ones, and nothing is out of place.', 'doorkeeper' ), $core['files'] ) );
 		} else {
 			self::status( false, __( 'Some files differ from the official ones.', 'doorkeeper' ) );
+			if ( Doorkeeper_Check::playground() ) {
+				echo '<p class="dk-desc">' . esc_html__( 'WordPress Playground runs its own build of WordPress, so many files differ here: it is expected, not a sign of trouble.', 'doorkeeper' ) . '</p>';
+			}
 			self::files( __( 'Changed', 'doorkeeper' ), $core['changed'] );
 			self::files( __( 'Missing', 'doorkeeper' ), $core['missing'] );
 			self::files( __( 'Code that is not part of WordPress (in wp-admin, wp-includes or at the top)', 'doorkeeper' ), $core['extra'] );

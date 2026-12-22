@@ -87,7 +87,12 @@ final class Doorkeeper_Health {
 		if ( Doorkeeper_Settings::get( 'xmlrpc' ) && ! Doorkeeper_Fixes::jetpack() ) {
 			return self::result( 'xmlrpc', true, $label, esc_html__( 'Blocked by DoorKeeper.', 'doorkeeper' ) );
 		}
-		return Doorkeeper_Check::results()['xmlrpc_open']
+		$found = Doorkeeper_Check::results();
+		$open  = Doorkeeper_Check::xmlrpc( $found );
+		if ( null === $open ) {
+			return self::unknown( 'xmlrpc', __( 'XML-RPC not checked', 'doorkeeper' ), (string) ( $found['error'] ?? $found['xmlrpc_error'] ?? '' ) );
+		}
+		return $open
 			? self::result( 'xmlrpc', false, __( 'XML-RPC answers', 'doorkeeper' ), esc_html__( 'xmlrpc.php is used mostly by bots trying passwords. If no app needs it, turn it off in the settings or on the server.', 'doorkeeper' ) )
 			: self::result( 'xmlrpc', true, $label, esc_html__( 'Already blocked by the server or the hosting.', 'doorkeeper' ) );
 	}
