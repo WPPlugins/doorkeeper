@@ -1,0 +1,22 @@
+/* DoorKeeper, anti-bot check: the widget takes the theme's colors (theme.json presets), with neutral fallbacks. */
+altcha-widget.dk-altcha {
+	--altcha-color-base: var(--wp--preset--color--accent-3, #f6f7f7);
+	--altcha-color-base-content: var(--wp--preset--color--contrast, #1d2327);
+	--altcha-color-primary: var(--wp--preset--color--accent-1, #4b52ff);
+	--altcha-color-primary-content: #fff;
+	--altcha-color-neutral: var(--wp--preset--color--accent-6, #c3c4c7);
+	--altcha-border-color: var(--wp--preset--color--accent-6, #c3c4c7);
+	--altcha-border-radius: 8px;
+	--altcha-max-width: 100%;
+	display: block;
+	margin: 0 0 1em;
+}
+/* Before the script arrives the element is empty: no blank space. */
+altcha-widget.dk-altcha:not(:defined) { display: none; }
+.login altcha-widget.dk-altcha { margin: 0 0 16px; }
+
+/* Honeypot: off screen for people, there for the bots that fill in every field. */
+.dk-altcha-hp { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; overflow: hidden; }
+
+/* Submit button waiting for the check. */
+.dk-altcha-wait, .dk-altcha-wait:hover { opacity: .5 !important; cursor: not-allowed !important; }

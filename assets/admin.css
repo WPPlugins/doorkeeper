@@ -1,0 +1,101 @@
+/* DoorKeeper — settings page. */
+/* Same header as DataKeeper: icon, title (the version is in the Help tab). */
+.dk-head{display:flex;align-items:center;gap:8px;margin:.4em 0 1em}
+.dk-head h1{margin:0;padding:0;font-size:23px;font-weight:400;line-height:1.3}
+/* Same size as in MustUse Manager */
+.dk-logo{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;border-radius:5px;background:var(--wp-admin-theme-color,#2271b1);color:#fff}
+.dk-logo::before{font-size:18px;width:18px;height:18px}
+.dk-tagline{margin:0 0 .4em;color:#646970;font-size:13px}
+@media (max-width:782px){.dk-head h1{font-size:20px}.dk-logo{width:30px;height:30px}.dk-logo::before{font-size:20px;width:20px;height:20px}}
+.dk-card{background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:.2em 1em .9em;margin:1.2em 0 0}
+.dk-card-h{margin:0 -1em .2em;padding:.7em 1em;border-bottom:1px solid #dcdcde;font-size:1.1em}
+.dk-row{padding:.8em 0 0}
+.dk-row+.dk-row{margin-top:.8em;border-top:1px solid #f0f0f1}
+.dk-intro{margin:.6em 0 0;color:#646970}
+.dk-card>.dk-status{margin-top:.6em}
+.dk-card>.dk-desc{margin-top:.8em}
+form .submit{margin-top:.6em}
+.dk-card-head{display:flex;gap:.6em;align-items:flex-start}
+.dk-card-head input[type=checkbox]{margin:.15em 0 0;flex:none}
+.dk-card-title{font-weight:600;font-size:14px}
+.dk-desc{margin:.5em 0 0;color:#50575e}
+details.dk-desc summary{cursor:pointer;color:var(--wp-admin-theme-color,#2271b1)}
+details.dk-desc ul{margin:.4em 0 0 1.2em;list-style:disc}
+.dk-card-head+.dk-desc{margin-left:0}
+.dk-note{margin:.5em 0 0;font-size:12px;color:#646970}
+.dk-status{margin:.8em 0 0;padding:.5em .7em;border-radius:4px;font-size:13px}
+.dk-status p{margin:0}
+.dk-status.is-ok{background:#edfaef;color:#116329}
+.dk-status.is-todo{background:#fcf0e3;color:#8a4b00}
+.dk-status.is-tip{background:#f0f6fc;color:#1d4f80}
+.dk-checks{list-style:disc;margin:.3em 0 0 1.4em}
+.dk-url{display:flex;flex-wrap:wrap;align-items:center;gap:.2em;margin-top:.5em}
+.dk-url code{padding:.35em .4em}
+.dk-secret{flex:1;min-width:10em;display:flex;gap:.3em;align-items:stretch}
+#dk-slug{flex:1;min-width:0;-webkit-appearance:none;appearance:none}
+/* A search field only to keep password managers out (see the settings page): no search look, no clear button. */
+#dk-slug::-webkit-search-cancel-button,#dk-slug::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+/* WordPress makes buttons and fields 40px tall on phones, with its own padding: both are set here, so they match. */
+.wp-core-ui .button.dk-eye,.wp-core-ui .button.dk-copy{flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:auto;min-height:0;margin:0;padding:0 .8em;line-height:1;font-size:13px;border-radius:4px}
+.wp-core-ui .button.dk-eye:focus,.wp-core-ui .button.dk-copy:focus{box-shadow:inset 0 0 0 1px #2271b1}
+.wp-core-ui .button.dk-eye{padding:0 .6em;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* The icon is an inline SVG (Dashicons sit low inside WordPress's 40px phone buttons); open or crossed out. */
+.dk-eye svg{display:block}
+.dk-eye .dk-eye-shut,.dk-eye[aria-pressed=true] .dk-eye-open{display:none}
+.dk-eye[aria-pressed=true] .dk-eye-shut{display:block}
+.dk-cmd-wrap{display:flex;gap:.5em;align-items:stretch;margin:.6em 0 0}
+.dk-cmd{flex:1;min-width:0;margin:0;white-space:pre;overflow-x:auto;background:#f6f7f7;border:1px solid #dcdcde;border-radius:4px;padding:0 .7em;font-size:12px;line-height:2.6;box-sizing:border-box;min-height:2.6em}
+.dk-cmd code{background:none;padding:0;font-size:inherit}
+/* File integrity. Large screens: the button right after the title, like "Add Plugin" in the Plugins screen
+   (on the right it would collide with the Help tab). Small screens: button on the right, the Help tab is
+   above the title there. */
+@media (max-width:782px){.dk-head h1{margin-right:auto}}
+.wrap .dk-head .dk-integrity-link.page-title-action{margin:0 0 0 .5em;top:0;min-width:9.5em;text-align:center;box-sizing:border-box}
+.dk-integrity-run{margin:.8em 0 0}
+.dk-run{display:flex;flex-wrap:wrap;align-items:center;gap:.4em .8em}
+.dk-run .description{margin:0}
+.dk-refuse{flex:1;min-width:10em}
+.dk-slug-reset{margin:.4em 0 0;font-size:13px}
+.dk-slug-reset .button-link{font-size:inherit}
+.dk-integrity-run .button:disabled{opacity:.5;cursor:not-allowed}
+.dk-integrity-run .button-link{vertical-align:baseline}
+.dk-files{margin:.6em 0 0}
+.dk-files summary{cursor:pointer;color:var(--wp-admin-theme-color,#2271b1)}
+.dk-files ul{margin:.4em 0 0 1.2em;list-style:disc}
+.dk-files ul.dk-plugins{margin:.4em 0 0;list-style:none}
+.dk-files .dk-plugins code{font-size:inherit;word-break:normal}
+.dk-files code{font-size:12px;word-break:break-all}
+.dk-plugins{margin:.8em 0 0;padding:0;list-style:none}
+.dk-plugins>li{padding:.5em 0;border-top:1px solid #f0f0f1;margin:0}
+.dk-plugins>li:first-child{border-top:0}
+.dk-plugins>li.is-issues code,.dk-plugins>li.is-issues .dk-note strong{color:#b32d2e}
+/* Plugin list: green matches, orange cannot be checked, red differs. */
+.dk-plugins .dk-state{font-weight:600}
+.dk-plugins>li.is-ok .dk-state{color:#008a20}
+.dk-plugins>li.is-unverifiable .dk-state,.dk-plugins>li.is-error .dk-state,.dk-plugins>li.is-added .dk-state,.dk-plugins>li.is-updated .dk-state{color:#b26200}
+.dk-plugins>li.is-issues .dk-state,.dk-plugins>li.is-issues>strong{color:#b32d2e}
+/* Files to check: View shows the end of the file, read only. */
+.dk-log .button-link{margin-left:.4em}
+.dk-log-view{display:inline-flex;vertical-align:middle;align-items:center;padding:0}
+.dk-log-view svg{display:block}
+.dk-log-view .dk-eye-shut,.dk-log-view[aria-pressed=true] .dk-eye-open{display:none}
+.dk-log-view[aria-pressed=true] .dk-eye-shut{display:block}
+.dk-log-view:disabled{opacity:.5}
+.dk-log-box{margin:.5em 0 0}
+.dk-log-box pre{max-height:20em;overflow:auto;margin:0;padding:.6em .7em;background:#1d2327;color:#f0f0f1;border-radius:4px;font-size:11px;line-height:1.5;white-space:pre-wrap;word-break:break-all}
+.dk-log-box p{margin:.4em 0 0}
+/* Going to the other screen: filled, as the main action; coming back: the plain WordPress button. */
+/* Right under the header (File integrity view): the header already gives the space. */
+.wp-header-end+.dk-intro{margin-top:0}
+/* Anti-bot check: several choices in one row (forms, when to load), box and text side by side, the reason
+   a form does not apply right now under its label. */
+.dk-opts{margin:.4em 0 0}
+.dk-opts label{display:flex;align-items:flex-start;gap:.55em;margin:.45em 0 0;line-height:1.5}
+.dk-opts input{flex:none;margin:.2em 0 0}
+.dk-opts small{display:block;font-size:12px;color:#646970}
+.dk-select{display:block;margin-top:.5em;width:100%;max-width:22em;box-sizing:border-box}
+/* Failed logins: the two choices side by side, one under the other when there is no room. */
+.dk-pair{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.6em 1.2em;margin:.7em 0 0}
+.dk-pair[hidden]{display:none}
+.dk-pair label{flex:1 1 12em;max-width:22em}
+.dk-pair .dk-select{margin-top:.3em}
